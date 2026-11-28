@@ -1,0 +1,246 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Ein Weihnachtsrätsel</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,400;9..144,600&family=Figtree:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+/* VOICE: warm, verspielt, familiär – ein Geschenk, kein Formular
+   IDEA: ein Reisegutschein mit Abrisskante, der in einer verschneiten Winternacht wartet
+   PICTURE: Hütte mit Licht im Fenster, Tannen, fallender Schnee; später Gutschein und Tresor
+   COLOUR and TYPE: Tannennacht #0f2a25, Schnee #f6f8f6, Beerenrot #d23a4f, Fensterlicht #ffcf6b; Fraunces + Figtree
+   LAYOUT: eine Spalte, Bild oben, Inhalt darunter, mittig bis 620px */
+:root{color-scheme:dark;--bg:#0f2a25;--bg2:#163a33;--ink:#f6f8f6;--mute:#b9cbc5;--card:#f6f8f6;--cink:#16231f;--red:#d23a4f;--gold:#ffcf6b;--ok:#2f8f5b}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.55 Figtree,system-ui,sans-serif;overflow-x:clip;min-height:100vh}
+h1,h2,.big{font-family:Fraunces,Georgia,serif;font-weight:600;line-height:1.05;text-wrap:balance;margin:0}
+h1{font-size:clamp(32px,8vw,48px)}h2{font-size:clamp(26px,6vw,34px)}
+p{margin:.6em 0}
+.wrap{max-width:620px;margin:0 auto;padding:20px max(5vw,18px) 56px;position:relative;z-index:1}
+.scene{position:relative;height:clamp(220px,42vh,340px);overflow:hidden}
+.scene svg{position:absolute;inset:0;width:100%;height:100%}
+.scene.small{height:150px}
+#snow{position:fixed;inset:0;pointer-events:none;z-index:2}
+.flake{position:absolute;top:-10px;width:6px;height:6px;border-radius:50%;background:#fff;opacity:.8;animation:fall linear infinite}
+@keyframes fall{to{transform:translate3d(30px,110vh,0)}}
+@media (prefers-reduced-motion:reduce){.flake{display:none}}
+.draft{font-size:13px;color:var(--gold);border:1px dashed var(--gold);border-radius:8px;padding:6px 10px;display:inline-block;margin:0 0 14px}
+.lead{font-size:18px;color:var(--mute)}
+.btn{font:600 17px Figtree,sans-serif;min-height:48px;padding:0 24px;border-radius:999px;border:0;background:var(--red);color:#fff;cursor:pointer;margin-top:18px}
+.btn:focus-visible,input:focus-visible,.opt:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
+.btn.ghost{background:transparent;border:2px solid var(--mute);color:var(--ink)}
+.row{display:flex;flex-wrap:wrap;gap:10px}
+.card{background:var(--card);color:var(--cink);border-radius:18px;padding:22px;margin-top:18px;box-shadow:0 18px 40px rgba(0,0,0,.35)}
+.stamps{display:flex;gap:10px;margin:6px 0 16px}
+.stamp{width:34px;height:34px;border-radius:50%;border:2px dashed #9bb3ac;display:grid;place-items:center;font-size:15px;font-weight:600;color:#6d837d}
+.stamp.done{background:var(--red);border:2px solid var(--red);color:#fff}
+.stamp.now{border-color:var(--red);color:var(--red)}
+.qn{font-size:14px;color:#5b6f69;font-weight:600}
+.q{font-family:Fraunces,Georgia,serif;font-size:24px;line-height:1.2;margin:6px 0 16px}
+input[type=text]{width:100%;font:17px Figtree,sans-serif;min-height:50px;padding:0 14px;border-radius:12px;border:2px solid #c9d6d2;background:#fff;color:var(--cink)}
+.opts{display:grid;gap:10px}
+.opt{font:500 17px Figtree,sans-serif;text-align:left;min-height:50px;padding:10px 16px;border-radius:12px;border:2px solid #c9d6d2;background:#fff;color:var(--cink);cursor:pointer}
+.opt:hover{border-color:var(--red)}
+.fb{min-height:1.6em;margin-top:12px;font-weight:500}
+.fb.bad{color:var(--red)}
+.warn{margin-top:14px;padding:10px 14px;border-radius:12px;border:2px solid var(--red);color:var(--red);font-size:15px;font-weight:600}
+.hint{margin-top:8px;padding:10px 14px;border-radius:12px;background:#fff4d6;color:#6b4e00;font-size:15px}
+.ticket{display:grid;grid-template-columns:minmax(0,1fr) 120px;background:var(--card);color:var(--cink);border-radius:18px;margin-top:22px;box-shadow:0 18px 40px rgba(0,0,0,.35);overflow:hidden}
+.ticket .main{padding:22px}
+.ticket .stub{border-left:3px dashed #c9d6d2;padding:18px 12px;display:flex;flex-direction:column;justify-content:center;align-items:center;text-align:center;background:#eef3f1}
+.ticket .amount{font-family:Fraunces,serif;font-weight:600;font-size:clamp(48px,14vw,72px);line-height:1;color:var(--red);white-space:nowrap}
+.ticket small{font-size:13px;color:#5b6f69}
+.word{font-family:Fraunces,serif;font-size:22px;font-weight:600;letter-spacing:.04em;word-break:break-all}
+@media(max-width:460px){.ticket{grid-template-columns:1fr}.ticket .stub{border-left:0;border-top:3px dashed #c9d6d2}}
+.secret{margin-top:22px;padding:18px 20px;border-radius:16px;background:var(--bg2);border:1px solid #2c5a50}
+.secret .word{color:var(--gold);font-size:30px}
+.vault{display:grid;gap:12px}
+.vault label{display:block;font-size:14px;font-weight:600;color:#5b6f69;margin-bottom:4px}
+.vf{position:relative}
+.vf input.ok{border-color:var(--ok);background:#eefaf2}
+.vf .tick{position:absolute;right:14px;bottom:14px;color:var(--ok);font-weight:700;display:none}
+.vf input.ok+.tick{display:block}
+.lock{display:flex;align-items:center;gap:12px;margin-bottom:14px}
+.lock svg{flex:none}
+.final{text-align:center}
+.final .big{font-size:clamp(64px,20vw,110px);color:var(--gold);margin:14px 0 4px}
+.facts{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin:18px 0;text-align:left}
+.facts div{background:var(--card);color:var(--cink);border-radius:14px;padding:14px}
+.facts b{display:block;font-size:13px;color:#5b6f69;font-weight:600}
+.facts span{font-family:Fraunces,serif;font-size:20px;font-weight:600}
+@media(max-width:460px){.facts{grid-template-columns:1fr}}
+.sig{font-family:Fraunces,serif;font-size:22px;margin-top:20px}
+.pick{display:grid;gap:10px;margin-top:12px}
+.pick .btn{margin:0;width:100%}
+.pop{animation:pop .6s ease-out}
+@keyframes pop{from{transform:scale(.9);opacity:0}to{transform:none;opacity:1}}
+@media (prefers-reduced-motion:reduce){.pop{animation:none}}
+.foot{font-size:13px;color:var(--mute);margin-top:30px}
+.foot a{color:var(--mute)}
+</style>
+</head>
+<body>
+<div id="snow" aria-hidden="true"></div>
+<div class="scene" id="scene" aria-hidden="true">
+<svg viewBox="0 0 600 340" preserveAspectRatio="xMidYMax slice">
+<defs>
+<linearGradient id="sky" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#0a1f1b"/><stop offset="1" stop-color="#1b4a40"/></linearGradient>
+<radialGradient id="glow" cx=".5" cy=".5" r=".5"><stop offset="0" stop-color="#ffcf6b" stop-opacity=".55"/><stop offset="1" stop-color="#ffcf6b" stop-opacity="0"/></radialGradient>
+<g id="tree"><path d="M0-90 L28-40 H14 L36 0 H-36 L-14-40 H-28 Z" fill="#0c3a30"/><path d="M0-90 L28-40 H14 L36 0 H0 Z" fill="#082a23"/><path d="M0-90 L-10-72 L0-74 L8-62Z" fill="#eaf2ef" opacity=".8"/><rect x="-5" y="0" width="10" height="12" fill="#3b2a20"/></g>
+</defs>
+<rect width="600" height="340" fill="url(#sky)"/>
+<circle cx="500" cy="64" r="26" fill="#f6f1dc"/><circle cx="512" cy="56" r="24" fill="#0e2622"/>
+<g fill="#fff"><circle cx="80" cy="40" r="1.6"/><circle cx="150" cy="80" r="1.2"/><circle cx="230" cy="30" r="1.8"/><circle cx="330" cy="70" r="1.2"/><circle cx="410" cy="26" r="1.5"/><circle cx="560" cy="120" r="1.3"/><circle cx="40" cy="120" r="1.2"/><circle cx="280" cy="110" r="1"/></g>
+<path d="M0 250 Q150 200 300 236 T600 220 V340 H0Z" fill="#cfe0da"/>
+<use href="#tree" transform="translate(70 262) scale(1.1)"/><use href="#tree" transform="translate(128 254) scale(.8)"/><use href="#tree" transform="translate(470 250) scale(1.2)"/><use href="#tree" transform="translate(535 258) scale(.9)"/>
+<circle cx="300" cy="226" r="90" fill="url(#glow)"/>
+<path d="M222 200 L300 140 L378 200 V268 H222Z" fill="#7a3b2e"/>
+<path d="M300 140 L378 200 V268 H300Z" fill="#5f2c22"/>
+<path d="M206 206 L300 132 L394 206 L384 214 L300 148 L216 214Z" fill="#f6f8f6"/>
+<rect x="250" y="214" width="34" height="30" rx="3" fill="#ffcf6b"/><path d="M267 214v30M250 229h34" stroke="#7a3b2e" stroke-width="3"/>
+<rect x="312" y="222" width="30" height="46" rx="3" fill="#3a1c16"/><circle cx="336" cy="246" r="2" fill="#ffcf6b"/>
+<rect x="340" y="150" width="16" height="30" fill="#5f2c22"/><rect x="337" y="146" width="22" height="8" fill="#f6f8f6"/>
+<path d="M0 290 Q200 262 380 286 T600 280 V340 H0Z" fill="#f6f8f6"/>
+<path d="M300 268 Q290 300 250 340 H330 Q310 300 300 268Z" fill="#e2ece8"/>
+</svg>
+</div>
+<main class="wrap" id="app"></main>
+<script>
+{
+const D = {"draft": false, "von": "Mo", "betrag": "200 €", "p": [{"id": "p1", "name": "Parastesh", "anrede": "Hallo liebe Parastesh,", "intro": "dieses Jahr liegt dein Geschenk nicht unterm Baum. Es steckt in drei Fragen, die nur jemand aus unserer Familie beantworten kann. Schaffst du alle drei, gehört es dir.", "q": [{"t": "text", "f": "In welchem Jahr waren wir in München?", "h": 1007368072676081, "alts": ["MO+aAQ==", "TQvLhw==", "TSQDdA=="], "tipp": "Es war ein rundes Jahr."}, {"t": "spass", "f": "Das Weihnachtsessen steht auf dem Tisch, alle sitzen. Wer fehlt noch?", "o": ["Mo", "Radin", "Andreas", "Der Truthahn, der ist abgehauen"], "r": "Richtig! {x} steht wahrscheinlich noch im Stau. Oder vor dem Spiegel.", "rs": {"3": "Richtig! Der Truthahn ist über alle Berge. Dann gibt's eben Albaloo Polo."}}, {"t": "spass", "f": "Die Polizei ruft an: Jemand aus der Familie wurde verhaftet. Wer?", "o": ["Radin", "Andreas", "Mo", "Parastoo"], "r": "Richtig! {x} wurde wegen Verdachts auf zu gutes Aussehen festgenommen. Kaution: ein Teller Albaloo Polo.", "rs": {}}], "frag": "ar/DLeE=", "fh": 4858431924480015}, {"id": "p2", "name": "Parastoo", "anrede": "Hallo liebe Parastoo,", "intro": "dieses Jahr liegt dein Geschenk nicht unterm Baum. Es steckt in drei Fragen, die nur jemand aus unserer Familie beantworten kann. Schaffst du alle drei, gehört es dir.", "q": [{"t": "text", "f": "Was ist mein Lieblingsessen?", "h": 8941763137118542, "alts": ["6MOBqPChZrhSvMQy", "Q3IwJ8qAHUvInsGx", "QkqiVAA41liej7uw", "1AHHhO/FBhclMhb5", "SwlWIybGw6XHoLC2", "ohANcMOYlzmH5OkF", "CC3gSnwjKQGvDmqw", "gTL9C0SDX6kRiBC2", "zdPILkps7kQ/xLtp"], "tipp": "Persisch, mit Sauerkirschen."}, {"t": "spass", "f": "Auffahrunfall an der Kreuzung. Wer saß am Steuer?", "o": ["Mo im Mini Cooper", "Radin", "Andreas", "Parastesh"], "r": "Richtig! Und natürlich war der andere schuld. Sagt jedenfalls {x}.", "rs": {"0": "Richtig! Mo sagt natürlich, der andere war schuld. Der Mini hat keinen einzigen Kratzer."}}, {"t": "spass", "f": "Wer plündert nachts um 2 Uhr heimlich den Kühlschrank?", "o": ["Radin", "Andreas", "Parastesh", "Mo"], "r": "Richtig! Die Krümel auf dem Pullover von {x} haben alles verraten.", "rs": {}}], "frag": "GzZkvDw=", "fh": 8053913209576586}, {"id": "p3", "name": "Radin", "anrede": "Hallo lieber Radin,", "intro": "dieses Jahr liegt dein Geschenk nicht unterm Baum. Es steckt in drei Fragen, die nur jemand aus unserer Familie beantworten kann. Schaffst du alle drei, gehört es dir.", "q": [{"t": "text", "f": "In welchem Jahr habe ich meinen Mini Cooper gekauft?", "h": 7819156078896307, "alts": ["a8Xluw==", "L2W7OQ=="], "tipp": "Zwischen 2022 und 2024."}, {"t": "spass", "f": "Wer hat auf dem Familienfoto garantiert die Augen zu?", "o": ["Mo", "Parastesh", "Parastoo", "Andreas"], "r": "Richtig! Wir haben 47 Fotos gemacht. Auf allen hat {x} die Augen zu.", "rs": {}}, {"t": "spass", "f": "Wer verläuft sich trotz Navi garantiert?", "o": ["Andreas", "Parastoo", "Mo", "Parastesh"], "r": "Richtig! {x} hat das Navi auf Chinesisch gestellt und ist wieder beim Roboter-Kellner gelandet.", "rs": {}}], "frag": "fAXJoGvZ", "fh": 8990884115823683}, {"id": "p4", "name": "Andreas", "anrede": "Hallo lieber Andreas,", "intro": "dieses Jahr liegt dein Geschenk nicht unterm Baum. Es steckt in drei Fragen, die nur jemand aus unserer Familie beantworten kann. Schaffst du alle drei, gehört es dir.", "q": [{"t": "text", "f": "In welchem Jahr waren wir in dem großen chinesischen Restaurant mit dem Roboter als Servicekraft?", "h": 8003310261106996, "alts": ["wWEXYg==", "7k6DfA=="], "tipp": "Zwischen 2021 und 2023."}, {"t": "spass", "f": "Wer schläft beim Weihnachtsfilm als Erstes ein?", "o": ["Mo", "Radin", "Parastoo", "Parastesh"], "r": "Richtig! {x} schnarcht schon seit der Werbepause.", "rs": {}}, {"t": "spass", "f": "Die Nachbarn beschweren sich über Lärm um Mitternacht. Wer war's?", "o": ["Radin", "Parastesh", "Mo", "Alle zusammen"], "r": "Richtig! {x} hat „Jingle Bells“ in voller Lautstärke gesungen. Dreimal.", "rs": {"3": "Richtig! Wir alle haben „Jingle Bells“ gegrölt. Dreimal. Die Nachbarn singen inzwischen mit."}}], "frag": "T6urMmac", "fh": 2012203839127254}], "fin": "b9wPsHQ1jBtc9pV+6VSsLl3ekMt5iyns+KdKjpEi6CFr8I1AjgnX1QMYldCyofeYqtWGP2n8rU/Z/zcPBw6MmljwfB3V1fanEtetSEKSrrcQ86M5xN87FgsaTWCUDWQ1Er5JU78rXoXFD4Jemjm0Ak4SK6XLIMxeqW+/ZKSRr8fzdbLDdgrGqFDpLQ2RnElIbCOhxPsdbjkkCSiVroDlfZ9GhzkDJlK3qUpye6EGAvfj2Xb9CR7RVaMPylZRwVHrv8BxQ7j3XagWJ8ZWYf18L1x9/SSn5M9/wggOc+mIE7bz3rI+YXhHHWY4x+yI0+O1a0aGiMpoReEGl0SYRhfg8Yjg9D4nH0+LVsctGcHjvho1C9iW/9NVcKJeXvxd03BESXlfD4lFXQd8Ry7htLTLw6+u/Va6BL8ycu0Q89psfpN9eQDqrrOkwD3nMuAfRHEJK7rk6E1+G+46Q1DK0yB0uMGWTJ8LTZWa0nK4GEaKPAlamjZ5lHm1l5ksyDMu+Ub1hd7ZZgMrB29q/YVexWzTnV1EwajY6sujARNnXzlW/EHGyIW+Vq7ZqM7SSOhe8EsVlCDrywyD87WReS9F9ZM4Y9myjsOq+hwd1CZswQ==", "fh": 6825595636663904};
+const app = document.getElementById('app');
+const scene = document.getElementById('scene');
+const cyrb53 = (str, seed = 0) => { let h1 = 0xdeadbeef ^ seed, h2 = 0x41c6ce57 ^ seed; for (let i = 0, ch; i < str.length; i++) { ch = str.charCodeAt(i); h1 = Math.imul(h1 ^ ch, 2654435761); h2 = Math.imul(h2 ^ ch, 1597334677); } h1 = Math.imul(h1 ^ (h1 >>> 16), 2246822507); h1 ^= Math.imul(h2 ^ (h2 >>> 13), 3266489909); h2 = Math.imul(h2 ^ (h2 >>> 16), 2246822507); h2 ^= Math.imul(h1 ^ (h1 >>> 13), 3266489909); return 4294967296 * (2097151 & h2) + (h1 >>> 0); };
+const norm = s => String(s).normalize('NFC').toLowerCase().replace(/ä/g,'ae').replace(/ö/g,'oe').replace(/ü/g,'ue').replace(/ß/g,'ss').normalize('NFD').replace(/[̀-ͯ]/g,'').replace(/[^a-z0-9]+/g,' ').trim();
+const dec = (b64, key) => { const b = Uint8Array.from(atob(b64), c => c.charCodeAt(0)); for (let i = 0; i < b.length; i++) { const v = cyrb53(key, i >> 2) % 4294967296; b[i] ^= (v >>> (8 * (i & 3))) & 255; } return new TextDecoder().decode(b); };
+const esc = s => String(s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const store = { get(k){ try { return JSON.parse(localStorage.getItem('xmas26b-' + k)); } catch { return null; } }, set(k, v){ try { localStorage.setItem('xmas26b-' + k, JSON.stringify(v)); } catch {} } };
+const WRONG = ['Knapp daneben ist auch vorbei.', 'Hmm, nein. Der Weihnachtsmann schüttelt den Kopf.', 'Nicht ganz. Denk nochmal an früher!', 'Leider falsch. Aber du schaffst das!', 'Nope. Die Rentiere lachen schon.'];
+const draftNote = D.draft ? '<div class="draft">Entwurf mit Beispielfragen</div>' : '';
+const foot = '<p class="foot"><a href="#tresor">Zum Familientresor</a></p>';
+
+function check(q, input) {
+  const x = norm(input);
+  if (!x) return null;
+  for (const c of q.alts) { try { const cand = dec(c, 'alt|' + x); if (cyrb53('ans|' + cand) === q.h) return cand; } catch {} }
+  return null;
+}
+function snow() {
+  const s = document.getElementById('snow'); let h = '';
+  for (let i = 0; i < 40; i++) { const sz = 3 + Math.random() * 5; h += `<i class="flake" style="left:${Math.random()*100}%;width:${sz}px;height:${sz}px;animation-duration:${7+Math.random()*9}s;animation-delay:-${Math.random()*14}s;opacity:${.4+Math.random()*.5}"></i>`; }
+  s.innerHTML = h;
+}
+
+function landing() {
+  scene.classList.remove('small');
+  app.innerHTML = `${draftNote}<h1>Frohe Weihnachten!</h1>
+  <p class="lead">Scanne den QR-Code auf deiner Karte, dann startet dein persönliches Rätsel. Falls du hier ohne Namen gelandet bist, wähle dich selbst:</p>
+  <div class="pick">${D.p.map(p => `<button class="btn ghost" data-go="${esc(p.id)}">${esc(p.name)}</button>`).join('')}</div>${foot}`;
+  app.querySelectorAll('[data-go]').forEach(b => b.onclick = () => { location.hash = b.dataset.go; });
+}
+
+function person(p) {
+  const st = store.get(p.id) || { solved: [] };
+  const save = () => store.set(p.id, st);
+  const step = st.solved.length;
+  if (st.started === undefined && step === 0) return intro();
+  if (step >= p.q.length) return win();
+  return quiz(step);
+
+  function intro() {
+    scene.classList.remove('small');
+    app.innerHTML = `${draftNote}<h1>${esc(p.anrede)}</h1><p class="lead">${esc(p.intro)}</p>
+    <button class="btn" id="go">Rätsel starten</button>`;
+    document.getElementById('go').onclick = () => { st.started = true; save(); quiz(0); };
+  }
+
+  function quiz(i) {
+    scene.classList.add('small');
+    const q = p.q[i]; let wrong = 0;
+    const stamps = p.q.map((_, k) => `<span class="stamp ${k < i ? 'done' : k === i ? 'now' : ''}">${k < i ? '✓' : k + 1}</span>`).join('');
+    const body = q.t !== 'text'
+      ? `<div class="opts">${q.o.map((o, k) => `<button class="opt" data-k="${k}">${esc(o)}</button>`).join('')}</div>`
+      : `<form id="f" autocomplete="off"><input type="text" id="ans" aria-label="Deine Antwort" placeholder="Deine Antwort"><button class="btn" type="submit">Prüfen</button></form>`;
+    app.innerHTML = `${draftNote}<h2>Dein Rätsel, ${esc(p.name)}</h2>
+    <div class="card pop"><div class="stamps">${stamps}</div><div class="qn">Frage ${i + 1} von ${p.q.length}</div>
+    <div class="q">${esc(q.f)}</div>${body}${q.t === 'spass' ? '<div class="warn" id="warn">Achtung: Nur eine Antwort ist richtig. Wer falsch antwortet, verliert sein Geschenk. Überleg gut!</div>' : ''}<div class="fb" id="fb" role="status"></div><div id="hint"></div></div>`;
+    const fb = document.getElementById('fb');
+    const attempt = val => {
+      const c = check(q, val);
+      if (c !== null) { st.solved[i] = c; save(); fb.className = 'fb'; fb.textContent = 'Richtig!'; setTimeout(() => person(p), 650); return; }
+      wrong++; fb.className = 'fb bad'; fb.textContent = WRONG[(wrong - 1) % WRONG.length];
+      if (wrong >= 2 && q.tipp) document.getElementById('hint').innerHTML = `<div class="hint"><b>Tipp:</b> ${esc(q.tipp)}</div>`;
+    };
+    if (q.t === 'spass') app.querySelectorAll('.opt').forEach(b => b.onclick = () => {
+      st.solved[i] = 'spass'; save(); const wn = document.getElementById('warn'); if (wn) wn.remove();
+      app.querySelectorAll('.opt').forEach(o => { o.disabled = true; o.style.opacity = o === b ? 1 : .45; });
+      b.style.borderColor = 'var(--ok)';
+      fb.className = 'fb'; fb.textContent = (q.rs && q.rs[b.dataset.k]) || q.r.replace('{x}', q.o[b.dataset.k]);
+      const nx = document.createElement('button'); nx.className = 'btn'; nx.textContent = i + 1 < p.q.length ? 'Weiter' : 'Zum Gewinn'; nx.onclick = () => person(p);
+      fb.after(nx); nx.focus({ preventScroll: true });
+    });
+    else if (q.t === 'wahl') app.querySelectorAll('.opt').forEach(b => b.onclick = () => attempt(q.o[b.dataset.k]));
+    else { const inp = document.getElementById('ans'); inp.focus({ preventScroll: true }); document.getElementById('f').onsubmit = e => { e.preventDefault(); attempt(inp.value); }; }
+  }
+
+  function win() {
+    scene.classList.add('small');
+    let word = '';
+    try { word = dec(p.frag, 'frag|' + st.solved.join('|')); } catch {}
+    if (cyrb53('frag|' + norm(word)) !== p.fh) { store.set(p.id, null); store.set('myword', null); return person(p); }
+    app.innerHTML = `<h1>Geschafft, ${esc(p.name)}!</h1><p class="lead">Alle drei Fragen richtig. Dein Geschenk hast du damit sicher. Was es ist, verraten wir aber noch nicht: Es liegt im Familientresor.</p>
+    <div class="secret pop"><p style="margin-top:0"><b>Hier ist dein Geheimwort.</b> Verrate es noch niemandem!</p>
+    <div class="word">${esc(word)}</div>
+    <p>Die anderen haben jeweils ein eigenes. Erst wenn ihr alle vier zusammen in den Familientresor eingebt, öffnet er sich und ihr erfahrt, was euer Geschenk ist.</p>
+    <a class="btn" href="#tresor" style="display:inline-flex;align-items:center;text-decoration:none">Zum Familientresor</a></div>`;
+    store.set('myword', { id: p.id, w: word });
+  }
+}
+
+function vault() {
+  scene.classList.add('small');
+  const mine = store.get('myword');
+  app.innerHTML = `${draftNote}<div class="lock"><svg width="48" height="48" viewBox="0 0 48 48"><rect x="8" y="20" width="32" height="24" rx="5" fill="#ffcf6b"/><path d="M15 20v-6a9 9 0 0118 0v6" fill="none" stroke="#ffcf6b" stroke-width="5"/><circle cx="24" cy="31" r="4" fill="#0f2a25"/><rect x="22" y="32" width="4" height="7" fill="#0f2a25"/></svg><h1>Familientresor</h1></div>
+  <p class="lead">Setzt euch zusammen. Jeder gibt sein Geheimwort ein. Erst wenn alle vier stimmen, öffnet sich der Tresor, für alle gleichzeitig.</p>
+  <form class="card vault" id="vf" autocomplete="off">${D.p.map((p, k) => `<div class="vf"><label for="v${k}">Geheimwort von ${esc(p.name)}</label><input type="text" id="v${k}" data-k="${k}"><span class="tick">✓</span></div>`).join('')}
+  <button class="btn" type="submit">Tresor öffnen</button><div class="fb bad" id="vfb" role="status"></div></form>`;
+  const inputs = [...app.querySelectorAll('.vf input')];
+  const ok = (k, v) => cyrb53('frag|' + norm(v)) === D.p[k].fh;
+  inputs.forEach(inp => { inp.oninput = () => inp.classList.toggle('ok', ok(+inp.dataset.k, inp.value)); });
+  if (mine) { const k = D.p.findIndex(p => p.id === mine.id); if (k > -1 && mine.w) { inputs[k].value = mine.w; inputs[k].classList.toggle('ok', ok(k, mine.w)); } }
+  document.getElementById('vf').onsubmit = e => {
+    e.preventDefault();
+    const fb = document.getElementById('vfb');
+    const miss = inputs.filter(i => !ok(+i.dataset.k, i.value)).length;
+    if (miss) { fb.textContent = miss === 4 ? 'Der Tresor bleibt zu. Holt die anderen dazu!' : `Noch ${miss} Geheimwort${miss > 1 ? 'e' : ''} falsch oder leer.`; return; }
+    let f = null;
+    try { const txt = dec(D.fin, 'final|' + inputs.map(i => norm(i.value)).join('|')); if (cyrb53('fin|' + txt) === D.fh) f = JSON.parse(txt); } catch {}
+    if (!f) { fb.textContent = 'Hmm, da stimmt etwas nicht. Prüft die Schreibweise.'; return; }
+    reveal(f);
+  };
+}
+
+function reveal(f) {
+  scene.classList.remove('small');
+  app.innerHTML = `<div class="final pop"><h1>${esc(f.titel)}</h1><div class="big">${esc(f.summe)}</div><p class="lead">${esc(f.text)}</p>
+  <div class="facts">${f.fakten.map(([k, v]) => `<div><b>${esc(k)}</b><span>${esc(v)}</span></div>`).join('')}</div>
+  <div class="sig">${esc(f.gruss)}</div></div>`;
+  window.scrollTo({ top: 0, behavior: 'smooth' });
+}
+
+function route() {
+  const id = location.hash.slice(1);
+  window.scrollTo(0, 0);
+  if (id === 'tresor') return vault();
+  const p = D.p.find(x => x.id === id);
+  return p ? person(p) : landing();
+}
+snow();
+window.addEventListener('hashchange', route);
+route();
+}
+</script>
+</body>
+</html>
