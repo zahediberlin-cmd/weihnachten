@@ -116,7 +116,7 @@ const cyrb53 = (str, seed = 0) => { let h1 = 0xdeadbeef ^ seed, h2 = 0x41c6ce57 
 const norm = s => String(s).normalize('NFC').toLowerCase().replace(/ä/g,'ae').replace(/ö/g,'oe').replace(/ü/g,'ue').replace(/ß/g,'ss').normalize('NFD').replace(/[̀-ͯ]/g,'').replace(/[^a-z0-9]+/g,' ').trim();
 const dec = (b64, key) => { const b = Uint8Array.from(atob(b64), c => c.charCodeAt(0)); for (let i = 0; i < b.length; i++) { const v = cyrb53(key, i >> 2) % 4294967296; b[i] ^= (v >>> (8 * (i & 3))) & 255; } return new TextDecoder().decode(b); };
 const esc = s => String(s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
-const store = { get(k){ try { return JSON.parse(localStorage.getItem('xmas26b-' + k)); } catch { return null; } }, set(k, v){ try { localStorage.setItem('xmas26b-' + k, JSON.stringify(v)); } catch {} } };
+const store = { get(k){ try { return JSON.parse(localStorage.getItem('xmas26c-' + k)); } catch { return null; } }, set(k, v){ try { localStorage.setItem('xmas26c-' + k, JSON.stringify(v)); } catch {} } };
 const WRONG = ['Knapp daneben ist auch vorbei.', 'Hmm, nein. Der Weihnachtsmann schüttelt den Kopf.', 'Nicht ganz. Denk nochmal an früher!', 'Leider falsch. Aber du schaffst das!', 'Nope. Die Rentiere lachen schon.'];
 const draftNote = D.draft ? '<div class="draft">Entwurf mit Beispielfragen</div>' : '';
 const foot = '<p class="foot"><a href="#tresor">Zum Familientresor</a></p>';
@@ -138,7 +138,7 @@ function landing() {
   app.innerHTML = `${draftNote}<h1>Frohe Weihnachten!</h1>
   <p class="lead">Scanne den QR-Code auf deiner Karte, dann startet dein persönliches Rätsel. Falls du hier ohne Namen gelandet bist, wähle dich selbst:</p>
   <div class="pick">${D.p.map(p => `<button class="btn ghost" data-go="${esc(p.id)}">${esc(p.name)}</button>`).join('')}</div>${foot}`;
-  app.querySelectorAll('[data-go]').forEach(b => b.onclick = () => { location.hash = b.dataset.go; });
+  app.querySelectorAll('[data-go]').forEach(b => b.onclick = () => { location.href = '?' + b.dataset.go; });
 }
 
 function person(p) {
@@ -231,7 +231,7 @@ function reveal(f) {
 }
 
 function route() {
-  const id = location.hash.slice(1);
+  const id = location.hash.slice(1) || location.search.slice(1).split('&')[0].replace(/^p=/, 'p');
   window.scrollTo(0, 0);
   if (id === 'tresor') return vault();
   const p = D.p.find(x => x.id === id);
