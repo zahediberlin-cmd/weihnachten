@@ -117,6 +117,7 @@ const norm = s => String(s).normalize('NFC').toLowerCase().replace(/ä/g,'ae').r
 const dec = (b64, key) => { const b = Uint8Array.from(atob(b64), c => c.charCodeAt(0)); for (let i = 0; i < b.length; i++) { const v = cyrb53(key, i >> 2) % 4294967296; b[i] ^= (v >>> (8 * (i & 3))) & 255; } return new TextDecoder().decode(b); };
 const esc = s => String(s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const store = { get(k){ try { return JSON.parse(localStorage.getItem('xmas26c-' + k)); } catch { return null; } }, set(k, v){ try { localStorage.setItem('xmas26c-' + k, JSON.stringify(v)); } catch {} } };
+const MEM = {};
 const WRONG = ['Knapp daneben ist auch vorbei.', 'Hmm, nein. Der Weihnachtsmann schüttelt den Kopf.', 'Nicht ganz. Denk nochmal an früher!', 'Leider falsch. Aber du schaffst das!', 'Nope. Die Rentiere lachen schon.'];
 const draftNote = D.draft ? '<div class="draft">Entwurf mit Beispielfragen</div>' : '';
 const foot = '<p class="foot"><a href="#tresor">Zum Familientresor</a></p>';
@@ -142,8 +143,8 @@ function landing() {
 }
 
 function person(p) {
-  const st = store.get(p.id) || { solved: [] };
-  const save = () => store.set(p.id, st);
+  const st = MEM[p.id] || (MEM[p.id] = { solved: [] });
+  const save = () => {};
   const step = st.solved.length;
   if (st.started === undefined && step === 0) return intro();
   if (step >= p.q.length) return win();
@@ -189,7 +190,7 @@ function person(p) {
     scene.classList.add('small');
     let word = '';
     try { word = dec(p.frag, 'frag|' + st.solved.join('|')); } catch {}
-    if (cyrb53('frag|' + norm(word)) !== p.fh) { store.set(p.id, null); store.set('myword', null); return person(p); }
+    if (cyrb53('frag|' + norm(word)) !== p.fh) { delete MEM[p.id]; return person(p); }
     app.innerHTML = `<h1>Geschafft, ${esc(p.name)}!</h1><p class="lead">Alle drei Fragen richtig. Dein Geschenk hast du damit sicher. Was es ist, verraten wir aber noch nicht: Es liegt im Familientresor.</p>
     <div class="secret pop"><p style="margin-top:0"><b>Hier ist dein Geheimwort.</b> Verrate es noch niemandem!</p>
     <div class="word">${esc(word)}</div>
