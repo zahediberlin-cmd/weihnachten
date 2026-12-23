@@ -120,7 +120,7 @@ const store = { get(k){ try { return JSON.parse(localStorage.getItem('xmas26c-' 
 const MEM = {};
 const WRONG = ['Knapp daneben ist auch vorbei.', 'Hmm, nein. Der Weihnachtsmann schüttelt den Kopf.', 'Nicht ganz. Denk nochmal an früher!', 'Leider falsch. Aber du schaffst das!', 'Nope. Die Rentiere lachen schon.'];
 const draftNote = D.draft ? '<div class="draft">Entwurf mit Beispielfragen</div>' : '';
-const foot = '<p class="foot"><a href="#tresor">Zum Familientresor</a></p>';
+const foot = '<p class="foot"><a href="?tresor">Zum Familientresor</a></p>';
 
 function check(q, input) {
   const x = norm(input);
@@ -154,7 +154,7 @@ function person(p) {
     scene.classList.remove('small');
     app.innerHTML = `${draftNote}<h1>${esc(p.anrede)}</h1><p class="lead">${esc(p.intro)}</p>
     <button class="btn" id="go">Rätsel starten</button>`;
-    document.getElementById('go').onclick = () => { st.started = true; save(); quiz(0); };
+    document.getElementById('go').onclick = () => { st.started = true; try { history.replaceState(null, '', '?' + p.id + '-los'); } catch {} quiz(0); };
   }
 
   function quiz(i) {
@@ -195,7 +195,7 @@ function person(p) {
     <div class="secret pop"><p style="margin-top:0"><b>Hier ist dein Geheimwort.</b> Verrate es noch niemandem!</p>
     <div class="word">${esc(word)}</div>
     <p>Die anderen haben jeweils ein eigenes. Erst wenn ihr alle vier zusammen in den Familientresor eingebt, öffnet er sich und ihr erfahrt, was euer Geschenk ist.</p>
-    <a class="btn" href="#tresor" style="display:inline-flex;align-items:center;text-decoration:none">Zum Familientresor</a></div>`;
+    <a class="btn" href="?tresor" style="display:inline-flex;align-items:center;text-decoration:none">Zum Familientresor</a></div>`;
     store.set('myword', { id: p.id, w: word });
   }
 }
@@ -232,7 +232,7 @@ function reveal(f) {
 }
 
 function route() {
-  const id = location.hash.slice(1) || location.search.slice(1).split('&')[0].replace(/^p=/, 'p');
+  const id = location.hash.slice(1) || location.search.slice(1).split(/[&-]/)[0].replace(/^p=/, 'p');
   window.scrollTo(0, 0);
   if (id === 'tresor') return vault();
   const p = D.p.find(x => x.id === id);
@@ -240,6 +240,7 @@ function route() {
 }
 snow();
 window.addEventListener('hashchange', route);
+window.addEventListener('pageshow', e => { if (e.persisted) location.reload(); });
 route();
 }
 </script>
